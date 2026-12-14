@@ -98,7 +98,7 @@ erDiagram
         string code PK "maj, point, ..."
         string niveau "cp / ce1"
         string title
-        text ruleDesc
+        text ruleDescsource .venv/bin/activate
     }
 
     EXERCICE_QUETE {
@@ -123,3 +123,121 @@ Aujourd'hui, les données élèves sont stockées en JSON brut dans `localStorag
 2. **Générateur IA 100 % déchiffrable** : génération de phrases personnalisées filtrées par un validateur phonémique Python (`ValidateurDechiffrable`) selon les sons déjà maîtrisés par l'élève.
 3. **Analyse Speech & Tracé ML** : détection fine des confusions (`b/d`, `f/v`, `ch/j`) et profilage ML des difficultés pour le tableau de bord enseignant.
 4. **Industrialisation** : API REST Django, conteneurisation Docker, tests `pytest` et CI/CD.
+
+### MCD cible v2 (`backend/`)
+
+```mermaid
+erDiagram
+    ENSEIGNANT ||--o{ CLASSE : "gere"
+    CLASSE ||--o{ PROFIL_ELEVE : "contient"
+
+    PROFIL_ELEVE ||--o{ SESSION : "effectue"
+    PROFIL_ELEVE ||--o{ MAITRISE_GRAPHEME : "valide"
+    PROFIL_ELEVE ||--o{ EVALUATION_COMPETENCE : "obtient"
+
+    SESSION ||--o{ TENTATIVE : "regroupe"
+
+    GRAPHEME ||--o{ MAITRISE_GRAPHEME : "est maitrise dans"
+    GRAPHEME ||--o{ TENTATIVE : "cible (optionnel)"
+    COMPETENCE ||--o{ EVALUATION_COMPETENCE : "evalue"
+    COMPETENCE }o..o{ GRAPHEME : "debloquee par"
+
+    LECON_ETUDE_LANGUE ||--|{ EXERCICE_QUETE : "contient"
+    EXERCICE_QUETE ||--o{ TENTATIVE : "cible (optionnel)"
+
+    TENTATIVE ||--o| TENTATIVE_LECTURE : "exclusif (lecture)"
+    TENTATIVE ||--o| TENTATIVE_ECRITURE : "exclusif (ecriture)"
+
+    ENSEIGNANT {
+        uuid id PK
+        string email UK
+        string nom
+    }
+
+    CLASSE {
+        uuid id PK
+        string nom
+        string niveau "CP / ULIS"
+        string annee_scolaire
+    }
+
+    PROFIL_ELEVE {
+        uuid id PK
+        string pseudonyme UK "RGPD"
+        boolean mode_dys
+        json avatar_config
+        datetime cree_le
+    }
+
+    SESSION {
+        uuid id PK
+        datetime debut
+        datetime fin
+        string appareil "web / tablette"
+    }
+
+    GRAPHEME {
+        string code PK "ex: a, ch, h_w"
+        int ordre_progression
+        string periode "P1 a P5"
+        string phonetique
+    }
+
+    COMPETENCE {
+        string id PK "ex: lect_phono"
+        string domaine
+        string libelle
+        string regle_deblocage
+    }
+
+    MAITRISE_GRAPHEME {
+        uuid id PK
+        uuid profil_eleve_id FK,UK
+        string grapheme_code FK,UK
+        boolean maitrise
+        datetime maitrise_le
+    }
+
+    EVALUATION_COMPETENCE {
+        uuid id PK
+        uuid profil_eleve_id FK,UK
+        string competence_id FK,UK
+        string niveau
+        datetime evalue_le
+    }
+
+    LECON_ETUDE_LANGUE {
+        string code PK "maj, point, ..."
+        string niveau "cp / ce1"
+        string title
+    }
+
+    EXERCICE_QUETE {
+        uuid id PK
+        string name
+        text instruction
+        json sentence
+        json correct_indices
+    }
+
+    TENTATIVE {
+        uuid id PK
+        string type_tentative "lecture | ecriture | quete"
+        boolean reussite
+        int duree_ms
+        datetime horodatage
+    }
+
+    TENTATIVE_LECTURE {
+        uuid tentative_id PK,FK
+        text phrase_cible
+        text transcription
+        json confusions_phonemiques "ex: b/d, f/v"
+    }
+
+    TENTATIVE_ECRITURE {
+        uuid tentative_id PK,FK
+        json points_xyt "coordonnees (x, y, t)"
+        float score_geometrique
+    }
+```

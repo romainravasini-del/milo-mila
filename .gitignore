@@ -21,3 +21,6 @@ node_modules/
 Thumbs.db
 *.log
 scratch/
+
+# .pdf et documentation pour le moment
+*.pdf
