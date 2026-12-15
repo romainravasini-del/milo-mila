@@ -24,3 +24,7 @@ scratch/
 
 # .pdf et documentation pour le moment
 *.pdf
+
+# Données brutes / contexte volumineuses (reproductibles via scripts)
+data/contexte/*.json
+data/raw/
